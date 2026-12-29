@@ -1,0 +1,10 @@
+[Desktop Entry]
+Categories=Utility;Network;
+Comment=Receive ntfy notifications
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=ntfyDesktop --file-forwarding moe.emmaexe.ntfyDesktop @@u %u @@
+Icon=moe.emmaexe.ntfyDesktop
+Keywords=notifications;
+MimeType=x-scheme-handler/ntfy;
+Name=Ntfy Desktop
+Type=Application
+X-Flatpak=moe.emmaexe.ntfyDesktop
