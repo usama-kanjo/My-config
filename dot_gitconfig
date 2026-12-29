@@ -1,3 +1,7 @@
 [user]
 	name = M osama kanjo
 	email = m.osama.kanjo2007@gmail.com
+[alias]
+	tree = log --graph --oneline --all --decorate
+[credential]
+	helper = store
