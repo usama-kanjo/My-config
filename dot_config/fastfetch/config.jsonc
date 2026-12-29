@@ -3,15 +3,14 @@
   "logo": {
     "source": "~/.config/fastfetch/images/arch.png",
     "type": "kitty",
-    "height": 15,
-    "width": 30,
+    "height": 8,
+    "width": 16,
     "padding": {
-      "top": 5,
-      "left": 3
+      "top": 12,
+      "left": 1
     }
   },
   "modules": [
-    "break",
     {
       "type": "custom",
       "format": "\u001b[90m┌──────────────────────Hardware──────────────────────┐"
@@ -29,7 +28,8 @@
     {
       "type": "gpu",
       "key": "│ ├󰍹 ",
-      "keyColor": "green"
+      "keyColor": "green",
+      "hideType": "integrated"
     },
     {
       "type": "memory",
@@ -108,7 +108,7 @@
     "break",
     {
       "type": "custom",
-      "format": "\u001b[90m┌────────────────────Uptime / Age / DT────────────────────┐"
+      "format": "\u001b[90m┌──────────────────Uptime / Age / DT──────────────────┐"
     },
     {
       "type": "command",
@@ -128,7 +128,22 @@
     },
     {
       "type": "custom",
-      "format": "\u001b[90m└─────────────────────────────────────────────────────────┘"
+      "format": "\u001b[90m└─────────────────────────────────────────────────────┘"
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "\u001b[90m┌─────────────────────────Tasks──────────────────────────┐"
+    },
+    {
+      "type": "command",
+      "key": "  ›  Pending  ",
+      "keyColor": "cyan",
+      "text": "task status:pending list rc.defaultwidth=40 rc.report.list.columns=id,description rc.report.list.labels=ID,Description 2>/dev/null | tail -n +4 | head -n -2 | awk 'NR>1{printf \"%35s\", \"\"} {print}'"
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[90m└────────────────────────────────────────────────────────┘"
     },
     {
       "type": "colors",
