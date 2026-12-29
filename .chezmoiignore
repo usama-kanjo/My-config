@@ -3,3 +3,9 @@
 .config/opencode/node_modules
 .config/zsh/plugins
 .config/zsh/.histfile
+.config/vim/plugged
+.config/vim/.viminfo
+.config/zsh/.zcompdump
+.config/btop/btop.log
+.config/opencode/herdr-*
+README.md
