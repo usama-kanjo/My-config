@@ -7,30 +7,166 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 # Lines configured by zsh-newuser-install
-HISTFILE=~/.config/zsh/.histfile
+HISTFILE=~/.cache/zsh/.histfile
 HISTSIZE=5000
 SAVEHIST=5000
+# History hemen dosyaya yazılsın
+setopt INC_APPEND_HISTORY
+
+# History dosyası zaten varsa, üzerine yazma
+setopt APPEND_HISTORY
+
+# Aynı komutları tekrar kaydetme
+setopt HIST_IGNORE_DUPS
+
+# Boş satırları kaydetme
+setopt HIST_IGNORE_SPACE
+
+# Birden fazla terminal açıkken history'yi paylaş
+setopt SHARE_HISTORY
+
+# History dosyası boyutu kontrolü
+setopt HIST_SAVE_NO_DUPS
+setopt HIST_EXPIRE_DUPS_FIRST
 setopt autocd extendedglob nomatch notify
 unsetopt beep
 bindkey -e
 # End of lines configured by zsh-newuser-install
 # The following lines were added by compinstall
 zstyle :compinstall filename '/home/usama/.config/zsh/.zshrc'
-
+export PATH="$HOME/.cargo/bin:$PATH"
 autoload -Uz compinit
 compinit
 # End of lines added by compinstall
 alias sf='echo -n "$master_password" | xclip -selection clipboard'
 alias zen-debug='flatpak run app.zen_browser.zen --start-debugger-server 9222'
 alias install='sudo apt install'
-alias update='sudo apt update && sudo apt upgrade -y'
 alias code='flatpak run com.visualstudio.code'
 alias mkcd='mkdir -p "$1" && cd "$1"'
+alias n='nvim'
 
 # Plugins
 source ~/.config/zsh/plugins/powerlevel10k/powerlevel10k.zsh-theme
 source ~/.config/zsh/plugins/autosuggestions/zsh-autosuggestions.zsh
 source ~/.config/zsh/plugins/syntax-highlighting/zsh-syntax-highlighting.zsh
+
+
+ntfy-mesaj() {
+    local mesaj="${1:-Test mesajı}"
+    local url1="http://192.168.1.58:2586/electronic"
+    local url2="https://ntfy.kanjo.shop/electronic"
+    
+    # Önce yerel IP'yi dene
+    if curl -d "$mesaj" "$url1" --connect-timeout 5 -s -o /dev/null; then
+        echo "✅ Yerel sunucuya gönderildi"
+    else
+        # Yerel başarısız olursa uzak sunucuyu dene
+        if curl -d "$mesaj" "$url2" --connect-timeout 10 -s -o /dev/null; then
+            echo "✅ Uzak sunucuya gönderildi"
+        else
+            echo "❌ Her iki sunucu da başarısız"
+            return 1
+        fi
+    fi
+}
+
+pvrm() {
+    if [ -d "$1" ]; then
+        local sayi=$(find "$1" | wc -l)
+        find "$1" | pv -l -s $sayi | cat > /dev/null
+        rm -rf "$1"
+        echo "✓ $1 silindi ($sayi öğe)"
+    else
+        pv "$1" > /dev/null && rm "$1"
+        echo "✓ $1 silindi"
+    fi
+}
+
+
+update() {
+    if sudo apt update && sudo apt upgrade -y; then
+        ntfy-mesaj "✅ Güncelleme başarılı"
+    else
+        ntfy-mesaj "❌ Güncelleme başarısız"
+    fi
+}
+
+
+
+
+
+# YouTube / Video İndirme Fonksiyonu
+yt() {
+    local output_dir="/home/usama/Videos/yt-dlp"
+    mkdir -p "$output_dir"
+    
+    # Parametre kontrolü
+    if [ $# -eq 0 ]; then
+        echo "Kullanım:"
+        echo "  yt <URL>           → Tek video indir"
+        echo "  yt -f <dosya.txt>  → Dosyadaki URL'leri indir"
+        echo "  yt -a              → ~/Documents/urls.txt dosyasını indir"
+        return 1
+    fi
+
+    local notify_msg=""
+    local success=false
+
+    if [ "$1" = "-f" ] && [ -n "$2" ]; then
+        # Dosyadan URL listesi indir
+        if [ ! -f "$2" ]; then
+            ntfy-mesaj "❌ Dosya bulunamadı: $2"
+            return 1
+        fi
+        
+        cd "$output_dir" || return 1
+        if yt-dlp -f "bestvideo[height<=480]+bestaudio" --merge-output-format mkv -a "$2"; then
+            success=true
+            notify_msg="✅ Liste indirme tamamlandı: $(basename "$2")"
+        else
+            notify_msg="❌ Liste indirme başarısız: $(basename "$2")"
+        fi
+        
+    elif [ "$1" = "-a" ]; then
+        # Varsayılan dosyayı indir
+        local default_file="$HOME/Documents/urls.txt"
+        if [ ! -f "$default_file" ]; then
+            ntfy-mesaj "❌ Varsayılan dosya bulunamadı: $default_file"
+            return 1
+        fi
+        
+        cd "$output_dir" || return 1
+        if yt-dlp -f "bestvideo[height<=480]+bestaudio" --merge-output-format mkv -a "$default_file"; then
+            success=true
+            notify_msg="✅ Varsayılan liste indirildi"
+        else
+            notify_msg="❌ Varsayılan liste indirilemedi"
+        fi
+        
+    else
+        # Tek URL indir
+        cd "$output_dir" || return 1
+        if yt-dlp -f "bestvideo[height<=480]+bestaudio" --merge-output-format mkv "$1"; then
+            success=true
+            notify_msg="✅ Video indirildi: $(basename "$1" | cut -d'?' -f1)"
+        else
+            notify_msg="❌ Video indirilemedi: $(basename "$1" | cut -d'?' -f1)"
+        fi
+    fi
+
+    # Bildirim gönder
+    if command -v ntfy-mesaj &> /dev/null; then
+        ntfy-mesaj "$notify_msg"
+    else
+        echo "$notify_msg"
+    fi
+
+    cd - > /dev/null || true
+    $success
+}
+
+
+
 
 
 # ranger-cd
