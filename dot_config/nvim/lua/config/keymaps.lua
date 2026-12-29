@@ -25,8 +25,8 @@ keymap.set("n", "<C-a>", "gg<S-v>G")
 --vim.api.nvim_create_user_command('W', 'w !sudo tee > /dev/null %', {})
 
 -- Disable continuations
-keymap.set("n", "<Leader>o", "o<Esc>^Da", opts)
-keymap.set("n", "<Leader>O", "O<Esc>^Da", opts)
+keymap.set("n", "<Leader>o", "o<Esc>^D", opts)
+keymap.set("n", "<Leader>O", "o<Esc>^Da", opts)
 
 -- Jumplist
 keymap.set("n", "<C-m>", "<C-i>", opts)
@@ -54,6 +54,8 @@ keymap.set("n", "<C-w><down>", "<C-w>-")
 keymap.set("n", "\\q", ":wq<CR>")
 keymap.set("n", "\\w", ":w<CR>")
 keymap.set("n", "\\dq", ":q!<CR>")
+keymap.set("n", "i", "a", opts)
+keymap.set("n", "a", "i", opts)
 
 -- Diagnostics
 keymap.set("n", "<C-j>", function()
@@ -67,6 +69,10 @@ end)
 keymap.set("n", "<leader>i", function()
 	require("craftzdog.lsp").toggleInlayHints()
 end)
+
+keymap.set("n", "<leader>ud", function()
+	require("craftzdog.lsp").toggleDiagnostics()
+end, opts)
 
 vim.api.nvim_create_user_command("ToggleAutoformat", function()
 	require("craftzdog.lsp").toggleAutoformat()

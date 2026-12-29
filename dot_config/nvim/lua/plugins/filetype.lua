@@ -1,10 +1,17 @@
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
-		opts = function(_, opts)
-			-- .env dosyalarını bash syntax'ı ile göster
+		init = function()
+			vim.filetype.add({
+				extension = {
+					mdx = "mdx",
+				},
+				pattern = {
+					[".env*"] = "dotenv",
+				},
+			})
+			vim.treesitter.language.register("markdown", "mdx")
 			vim.treesitter.language.register("bash", "dotenv")
-			return opts
 		end,
 	},
 }

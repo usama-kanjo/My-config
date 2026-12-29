@@ -53,6 +53,13 @@ return {
 		},
 		keys = {
 			{
+				"<leader>uC",
+				function()
+					require("telescope.builtin").colorscheme({ enable_preview = true })
+				end,
+				desc = "Colorscheme picker",
+			},
+			{
 				"<leader>fP",
 				function()
 					require("telescope.builtin").find_files({
