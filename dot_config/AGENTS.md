@@ -1,7 +1,7 @@
 # AGENTS.md — Chezmoi Dotfiles Guide
 
 This file is for AI agents (and humans) working on this machine or its dotfiles repository.
-Last updated: 2026-12-29.
+Last updated: 2026-12-30.
 
 ## TL;DR
 
@@ -92,9 +92,10 @@ Note: once a path is in `.chezmoiignore`, `chezmoi forget <path>` reports "not m
 | Shell | zsh (`.zshrc`, `.p10k.zsh`), encrypted `.zshenv` |
 | Editors | Neovim (LazyVim config + `lazy-lock.json`), Vim (`.vimrc`, `colors/molokai.vim`, backup), Zed, Kate, clangd |
 | Terminal/TUI | kitty, tmux, btop, htop, fastfetch (config + images), ranger, lazygit, herdr (`config.toml` only), metropolis |
-| Development | git (`.gitconfig`, `.gitignore_global`), gh, opencode, yarn (global `package.json`/`yarn.lock`), Claude desktop config, Nibbler |
+| Development | git (`.gitconfig`, `.gitignore_global`, `.config/git/allowed_signers`), gh, opencode, yarn (global `package.json`/`yarn.lock`), Claude desktop config, Nibbler |
 | Desktop/GUI | GTK 3/4 `settings.ini`, autostart (`KeePassXC`, `ntfy`, `Syncthing`), GIMP (`gimprc`, `sessionrc`, `colorrc`), VLC, Audacity, Wireshark (`preferences`, `extcap.cfg`), QtQR, Notati |
 | Security | SSH (`~/.ssh/config`, `~/.ssh/id_ed25519` — both encrypted), KeepassXC `keepassxc.ini` (not the database) |
+| Helpers | `~/.local/bin/xclip-secret.c` (pano yardımcısı kaynağı; binary derlenir, repoda yok), `~/.local/bin/prime-run` (NVIDIA PRIME offload sarmalayıcı), `~/Documents/tool.md` |
 
 ### Encrypted files (6)
 
@@ -156,6 +157,18 @@ Backed up separately (KeePassXC for secrets, encrypted archive for app data), ne
   - New configs added: zed, clangd, lazygit, metropolis (+theme), notati, qr-tools, keepassxc, vlc, wireshark, audacity, herdr, Nibbler, GIMP, opencode `cli.json`/`tui.jsonc`, autostart, GTK 3/4, Claude config (encrypted), opencode `service.json` + `usage-limits.jsonc` (encrypted).
   - Docs: `README.md` is now English main; `docs/README.tr.md` (Turkish) and `docs/README.ar.md` (Arabic, RTL) with language links at the top of each.
 
+## Hardening (Dec 2026, Faz 0-3)
+
+- Transcript: `~/Documents/tool.md`; Lynis score **76** (0 warnings, 39 suggestions).
+- **Secrets/panos:** `secret-tool` keyring (`service master-password`, `service restic-backup`); `sf` uses `~/.local/bin/xclip-secret 20`; `.zshenv` is empty. **Never** echo secrets to terminal (`secret-tool search` prints the value).
+- **SSH/UFW:** `sshd_config.d/99-hardening.conf`, `ufw` with LAN-only SSH/Samba/mDNS + Syncthing 22000; fail2ban `jail.local` sshd enabled (0 failed/banned).
+- **Kernel:** `/etc/sysctl.d/99-hardening.conf` applied (`ip_forward`/`rp_filter` intentionally skipped for Docker); `sudoers.d` 750.
+- **Docker:** `/etc/docker/daemon.json` — json-file 10m×3, `live-restore: true`; do not prune containers/volumes.
+- **Backup:** restic tested locally (check + restore OK, test repo removed); real external target + timer not yet set up.
+- **Git:** commits SSH-signed (`gpg.format=ssh`); local verify via `~/.config/git/allowed_signers`; GitHub signing key installed; `~/.git-credentials` deleted, gh credential helper in use.
+- **Power/GPU:** TLP active (battery 100% health, no charge threshold); zram zstd 25%; `prime-run` uses PRIME Render Offload on NVIDIA 840M, desktop stays on Intel; `update()` is apt-only (no flatpak; user declined).
+- **Flatpak:** all apps from flathub; Postman/VS Code(→home)/go-for-it/TimeTracker/Joplin have user overrides (reduced filesystem access); updates manual (`flatpak update -y`), Flatseal installed.
+
 ## Known gotchas
 
 - `~/.config/opencode/opencode.json` is a legacy unmanaged file; managed config is `opencode.jsonc` (plus `cli.json`, `tui.jsonc`, `service.json` encrypted, `usage-limits.jsonc` encrypted). `herdr-*` files are ignored.
@@ -163,7 +176,7 @@ Backed up separately (KeePassXC for secrets, encrypted archive for app data), ne
 - `lazygit/config.yml` is empty and stored as `empty_config.yml` in source.
 - Nibbler config contains an absolute path (`/home/usama/Github/lc0/build/release/lc0`) — machine-specific.
 - `gh/hosts.yml` and `gh/config.yml` are plaintext `private_` files; auth token is in the system keyring (`gh auth status` shows scopes).
-- `.gitconfig` still has `credential.helper = store` and `~/.git-credentials` is plaintext (backed up in KDBX). Future hardening: switch to keyring/gh auth and delete the file.
+- `.gitconfig` uses the `gh auth git-credential` helper for github.com/gist (token in keyring) and SSH commit signing (`user.signingkey`, `commit.gpgsign=true`, `gpg.ssh.allowedSignersFile`). `~/.git-credentials` no longer exists (it is still in old history/KDBX; rotate if ever exposed).
 - Wireshark `preferences` was checked: only default/commented lines match secret keywords; no real credentials.
 - Vim plugins (`~/.config/vim/plugged`, 144M), `node_modules`, tmux/zsh plugins are not in the repo; reinstall with vim-plug / LazyVim / TPM / zsh plugin manager on a new machine.
 - `chezmoi status` mode-only lines happen because the shell umask is `002`; `chezmoi apply` normalizes modes (`644`↔`664`, `755`↔`775`). Do not panic about mode-only diffs.
