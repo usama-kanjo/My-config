@@ -1,5 +1,4 @@
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.config/zsh/.zshrc.
-fastfetch
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
@@ -7,23 +6,14 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 # Lines configured by zsh-newuser-install
-HISTFILE=~/.cache/zsh/.histfile
-HISTSIZE=5000
-SAVEHIST=5000
-# History hemen dosyaya yazılsın
-setopt INC_APPEND_HISTORY
+HISTFILE=~/.config/zsh/.histfile
+HISTSIZE=100000
+SAVEHIST=100000
 
-# History dosyası zaten varsa, üzerine yazma
-setopt APPEND_HISTORY
 
-# Aynı komutları tekrar kaydetme
-setopt HIST_IGNORE_DUPS
+setopt INC_APPEND_HISTORY SHARE_HISTORY HIST_IGNORE_SPACE HIST_REDUCE_BLANKS HIST_IGNORE_DUPS
 
-# Boş satırları kaydetme
-setopt HIST_IGNORE_SPACE
 
-# Birden fazla terminal açıkken history'yi paylaş
-setopt SHARE_HISTORY
 
 # History dosyası boyutu kontrolü
 setopt HIST_SAVE_NO_DUPS
@@ -38,7 +28,6 @@ export PATH="$HOME/.cargo/bin:$PATH"
 autoload -Uz compinit
 compinit
 # End of lines added by compinstall
-alias sf='echo -n "$master_password" | xclip -selection clipboard'
 alias zen-debug='flatpak run app.zen_browser.zen --start-debugger-server 9222'
 alias install='sudo apt install'
 alias code='flatpak run com.visualstudio.code'
@@ -209,5 +198,7 @@ eval "$(zoxide init zsh)"
 
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
-
+sf() {
+  secret-tool lookup service master-password | ~/.local/bin/xclip-secret 20
+}
+[[ -t 1 ]] && fastfetch
