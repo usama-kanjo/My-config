@@ -1,7 +1,18 @@
 [user]
 	name = M osama kanjo
 	email = m.osama.kanjo2007@gmail.com
+	signingkey = /home/usama/.ssh/id_ed25519.pub
 [alias]
 	tree = log --graph --oneline --all --decorate
-[credential]
-	helper = store
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
+[gpg "ssh"]
+	allowedSignersFile = /home/usama/.config/git/allowed_signers
