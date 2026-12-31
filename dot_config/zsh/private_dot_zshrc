@@ -201,4 +201,4 @@ eval "$(zoxide init zsh)"
 sf() {
   secret-tool lookup service master-password | ~/.local/bin/xclip-secret 20
 }
-[[ -t 1 ]] && fastfetch
+[[ -o interactive && -o zle && -z $ZSH_EXECUTION_STRING && $TERM != dumb ]] && fastfetch
